@@ -1,0 +1,273 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#123c2b">
+  <title>NTL Football</title>
+  <style>
+    :root {
+      --green: #123c2b;
+      --lime: #b8e34b;
+      --bg: #f3f6f2;
+      --text: #1d2b23;
+      --muted: #718078;
+      --white: #fff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    header {
+      background: var(--green);
+      color: white;
+      padding: 20px;
+    }
+    .top {
+      max-width: 1100px;
+      margin: auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand { font-size: 23px; font-weight: 800; letter-spacing: 1px; }
+    .sub { color: #d5e4d9; font-size: 12px; margin-top: 5px; }
+    .coach {
+      border: 1px solid #668171;
+      border-radius: 20px;
+      padding: 7px 12px;
+      font-size: 12px;
+    }
+    main { max-width: 1100px; margin: 22px auto; padding: 0 16px 40px; }
+    .notice {
+      background: #fff8df;
+      border: 1px solid #f0d98a;
+      color: #725a16;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 13px;
+      margin-bottom: 18px;
+    }
+    h2 { font-size: 19px; margin: 22px 0 14px; }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    .card, .panel {
+      background: var(--white);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 2px 10px #183c2b0b;
+    }
+    .card-label { color: var(--muted); font-size: 13px; }
+    .number { font-size: 28px; font-weight: 800; margin-top: 9px; }
+    .icon { font-size: 22px; margin-bottom: 10px; }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      margin: 22px 0 16px;
+      padding-bottom: 4px;
+    }
+    .tab {
+      border: 0;
+      border-radius: 10px;
+      padding: 11px 15px;
+      background: white;
+      color: var(--text);
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .tab.active { background: var(--green); color: white; }
+    .panel { min-height: 240px; }
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .panel-head h2 { margin: 0; }
+    button.primary {
+      border: 0;
+      background: var(--green);
+      color: white;
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td {
+      text-align: left;
+      padding: 13px 10px;
+      border-bottom: 1px solid #edf0ed;
+      font-size: 14px;
+    }
+    th { color: var(--muted); font-size: 12px; }
+    .status {
+      display: inline-block;
+      background: #e7f5e9;
+      color: #24743b;
+      padding: 5px 9px;
+      border-radius: 20px;
+      font-size: 12px;
+    }
+    .scan {
+      text-align: center;
+      max-width: 430px;
+      margin: 12px auto;
+      padding: 28px 18px;
+      border: 2px dashed #c9d5cc;
+      border-radius: 16px;
+    }
+    .scan-symbol { font-size: 56px; }
+    .muted { color: var(--muted); font-size: 13px; line-height: 1.6; }
+    .hidden { display: none; }
+    .fee { font-size: 25px; font-weight: 800; color: var(--green); }
+    footer { text-align: center; color: var(--muted); font-size: 12px; padding: 22px; }
+    @media (max-width: 700px) {
+      .cards { grid-template-columns: repeat(2, 1fr); }
+      .card { padding: 14px; }
+      .number { font-size: 24px; }
+      th, td { padding: 11px 7px; font-size: 12px; }
+      main { margin-top: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="top">
+      <div>
+        <div class="brand">⚽ NTL FOOTBALL</div>
+        <div class="sub">HỆ THỐNG QUẢN LÝ CLB BÓNG ĐÁ HỌC ĐƯỜNG</div>
+      </div>
+      <div class="coach">KHU VỰC HLV</div>
+    </div>
+  </header>
+
+  <main>
+    <div class="notice">
+      ⚙️ Bản giao diện thử nghiệm. Dữ liệu hiện tại là dữ liệu mẫu,
+      chưa kết nối và chưa ghi vào Google Sheets.
+    </div>
+
+    <h2>Tổng quan câu lạc bộ</h2>
+    <section class="cards">
+      <div class="card">
+        <div class="icon">👦</div>
+        <div class="card-label">Học sinh thử nghiệm</div>
+        <div class="number" id="studentCount">3</div>
+      </div>
+      <div class="card">
+        <div class="icon">📅</div>
+        <div class="card-label">Buổi tập hôm nay</div>
+        <div class="number">0</div>
+      </div>
+      <div class="card">
+        <div class="icon">✅</div>
+        <div class="card-label">Đã điểm danh</div>
+        <div class="number">0</div>
+      </div>
+      <div class="card">
+        <div class="icon">💰</div>
+        <div class="card-label">Học phí mỗi tháng</div>
+        <div class="number" style="font-size:21px">350.000đ</div>
+      </div>
+    </section>
+
+    <nav class="tabs">
+      <button class="tab active" data-page="home">Tổng quan</button>
+      <button class="tab" data-page="students">Học sinh</button>
+      <button class="tab" data-page="attendance">Điểm danh QR</button>
+      <button class="tab" data-page="fees">Học phí</button>
+      <button class="tab" data-page="reports">Báo cáo</button>
+    </nav>
+
+    <section id="home" class="panel page">
+      <h2>Chào mừng đến với NTL Football!</h2>
+      <p class="muted">
+        Hệ thống hỗ trợ HLV quản lý danh sách học sinh, buổi tập,
+        điểm danh bằng mã QR và theo dõi học phí hằng tháng.
+      </p>
+      <p class="muted">Hãy chọn chức năng ở thanh điều hướng phía trên để bắt đầu.</p>
+    </section>
+
+    <section id="students" class="panel page hidden">
+      <div class="panel-head">
+        <h2>Danh sách học sinh</h2>
+        <span class="status">3 học sinh mẫu</span>
+      </div>
+      <div style="overflow-x:auto">
+        <table>
+          <thead>
+            <tr><th>Mã HS</th><th>Họ và tên</th><th>Lớp</th><th>Trạng thái</th></tr>
+          </thead>
+          <tbody id="studentRows">
+            <tr><td>NTL001</td><td>Nguyễn Văn An</td><td>3A</td><td><span class="status">Đang học</span></td></tr>
+            <tr><td>NTL002</td><td>Trần Minh Khang</td><td>4A</td><td><span class="status">Đang học</span></td></tr>
+            <tr><td>NTL003</td><td>Lê Hoàng Nam</td><td>3B</td><td><span class="status">Đang học</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="attendance" class="panel page hidden">
+      <h2>Điểm danh bằng mã QR</h2>
+      <div class="scan">
+        <div class="scan-symbol">▦</div>
+        <h3>Quét mã QR học sinh</h3>
+        <p class="muted">
+          Chức năng camera sẽ được tích hợp ở bước tiếp theo,
+          sau khi hoàn thiện kết nối và bảo mật backend.
+        </p>
+        <button class="primary" disabled>Camera chưa được kết nối</button>
+      </div>
+    </section>
+
+    <section id="fees" class="panel page hidden">
+      <h2>Quản lý học phí</h2>
+      <p class="muted">Mức học phí dự kiến mỗi học sinh:</p>
+      <div class="fee">350.000 VNĐ / tháng</div>
+      <p class="muted">
+        Bước tiếp theo sẽ bổ sung danh sách đã đóng, chưa đóng,
+        đóng một phần và số tiền còn thiếu.
+      </p>
+    </section>
+
+    <section id="reports" class="panel page hidden">
+      <h2>Báo cáo hoạt động</h2>
+      <p class="muted">
+        Báo cáo chuyên cần, số buổi tập, học phí phải thu,
+        đã thu và còn thiếu sẽ hiển thị tại đây sau khi kết nối backend.
+      </p>
+    </section>
+  </main>
+
+  <footer>NTL FOOTBALL · Quản lý câu lạc bộ bóng đá học đường</footer>
+
+  <script>
+    const tabs = document.querySelectorAll(".tab");
+    const pages = document.querySelectorAll(".page");
+
+    tabs.forEach(tab => {
+      tab.addEventListener("click", () => {
+        tabs.forEach(item => item.classList.remove("active"));
+        pages.forEach(page => page.classList.add("hidden"));
+
+        tab.classList.add("active");
+        document.getElementById(tab.dataset.page).classList.remove("hidden");
+      });
+    });
+  </script>
+</body>
+</html>
