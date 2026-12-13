@@ -129,6 +129,41 @@
     }
     input:focus {border-color:var(--green)}
     .search {max-width:340px}
+    .session-form {
+      background:#f7faf7;
+      border:1px solid #e3ebe4;
+      border-radius:14px;
+      padding:16px;
+      display:grid;
+      gap:12px;
+    }
+    .session-form label {
+      display:grid;
+      gap:7px;
+      color:var(--muted);
+      font-size:13px;
+      font-weight:700;
+    }
+    .form-grid {
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:12px;
+    }
+    .session-form button {justify-self:start}
+    .session-action {
+      border:1px solid #cbd8ce;
+      background:#fff;
+      color:var(--green);
+      border-radius:8px;
+      padding:7px 9px;
+      font-weight:700;
+      cursor:pointer;
+      white-space:nowrap;
+    }
+    .session-action.close {
+      color:var(--red);
+      border-color:#f0c7c2;
+    }
     table {width:100%;border-collapse:collapse}
     th,td {
       text-align:left;
@@ -196,6 +231,7 @@
       th,td {padding:11px 7px;font-size:12px}
       main {margin-top:16px}
       .brand {font-size:20px}
+      .form-grid {grid-template-columns:1fr}
     }
   </style>
 </head>
@@ -243,6 +279,7 @@
   <nav class="tabs">
     <button class="tab active" data-page="home">Tổng quan</button>
     <button class="tab" data-page="students">Học sinh</button>
+    <button class="tab" data-page="sessions">Buổi tập</button>
     <button class="tab" data-page="attendance">Điểm danh QR</button>
     <button class="tab" data-page="fees">Học phí</button>
     <button class="tab" data-page="reports">Báo cáo</button>
@@ -283,11 +320,58 @@
     </div>
   </section>
 
+  <section id="sessions" class="panel page hidden">
+    <div class="panel-head">
+      <h2>Quản lý buổi tập</h2>
+      <button class="primary" id="refreshSessionsButton" type="button">↻ Làm mới</button>
+    </div>
+    <form id="sessionForm" class="session-form">
+      <div class="form-grid">
+        <label>Ngày tập
+          <input type="date" id="sessionDate" required>
+        </label>
+        <label>Giờ tập
+          <input type="time" id="sessionTime" required>
+        </label>
+      </div>
+      <label>Ghi chú
+        <input type="text" id="sessionNote" maxlength="200"
+          placeholder="Ví dụ: Tập kỹ thuật dẫn bóng, chuyền bóng...">
+      </label>
+      <button class="primary" id="createSessionButton" type="submit">＋ Tạo buổi tập</button>
+      <p class="muted" id="sessionFormMessage" aria-live="polite"></p>
+    </form>
+    <div class="panel-head" style="margin-top:25px">
+      <h2>Danh sách buổi tập</h2>
+      <span class="status" id="sessionBadge">Chưa tải dữ liệu</span>
+    </div>
+    <div style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr>
+            <th>Mã buổi</th>
+            <th>Ngày</th>
+            <th>Giờ</th>
+            <th>Ghi chú</th>
+            <th>Trạng thái</th>
+            <th>Thao tác</th>
+          </tr>
+        </thead>
+        <tbody id="sessionRows">
+          <tr><td colspan="6" class="empty">Vui lòng đăng nhập để tải buổi tập.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
   <section id="attendance" class="panel page hidden">
     <h2>Điểm danh bằng mã QR</h2>
+    <div id="selectedSessionInfo" class="notice">
+      Hãy chọn một buổi tập trong mục Buổi tập trước khi điểm danh.
+    </div>
     <div class="empty">
       📷
-      <p>Chức năng quét QR sẽ được tích hợp sau khi hoàn thiện kiểm thử dữ liệu học sinh.</p>
+      <p>Phần quét QR bằng camera sẽ được tích hợp ở bước tiếp theo.</p>
     </div>
   </section>
 
@@ -340,6 +424,8 @@ const API_URL =
   "https://ntl-football-api.giangcuongnguyen.workers.dev/";
 
 let students = [];
+let sessions = [];
+let selectedSession = null;
 let token = sessionStorage.getItem("ntl_token") || "";
 
 const $ = id => document.getElementById(id);
@@ -363,7 +449,14 @@ function hideLogin() {
 function logout(message = "Bạn đã đăng xuất.") {
   token = "";
   students = [];
+  sessions = [];
+  selectedSession = null;
   sessionStorage.removeItem("ntl_token");
+  $("sessionBadge").textContent = "Chưa tải dữ liệu";
+  $("sessionRows").innerHTML =
+    '<tr><td colspan="6" class="empty">Vui lòng đăng nhập để tải buổi tập.</td></tr>';
+  $("selectedSessionInfo").textContent =
+    "Hãy chọn một buổi tập trong mục Buổi tập trước khi điểm danh.";
   $("studentCount").textContent = "—";
   $("studentBadge").textContent = "Chưa tải dữ liệu";
   $("studentRows").innerHTML =
@@ -407,6 +500,7 @@ async function login(pin) {
   $("welcomeText").textContent =
     "Bạn đã đăng nhập thành công. Chúc HLV có một buổi tập hiệu quả!";
   await loadStudents();
+  await loadSessions();
 }
 
 async function loadStudents() {
@@ -465,6 +559,152 @@ function renderStudents(list) {
   `).join("");
 }
 
+function sessionValue(session, ...keys) {
+  for (const key of keys) {
+    if (session && session[key] !== undefined && session[key] !== null) {
+      return session[key];
+    }
+  }
+  return "";
+}
+
+function sessionIsClosed(session) {
+  const status = String(sessionValue(session, "trangThai", "status")).toLowerCase();
+  return status.includes("đóng") || status.includes("đã kết thúc") ||
+    status.includes("ket thuc") || status.includes("closed");
+}
+
+async function loadSessions() {
+  $("sessionBadge").textContent = "Đang tải...";
+  const result = await apiRequest("getSessions");
+
+  if (!result.success) {
+    if ((result.message || "").includes("Phiên đăng nhập")) {
+      logout("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.");
+      return;
+    }
+    throw new Error(result.message || "Không thể tải danh sách buổi tập.");
+  }
+
+  if (!Array.isArray(result.data)) {
+    throw new Error("Dữ liệu buổi tập trả về không đúng định dạng.");
+  }
+
+  sessions = result.data;
+  renderSessions();
+}
+
+function renderSessions() {
+  const tbody = $("sessionRows");
+  $("sessionBadge").textContent = sessions.length + " buổi tập";
+
+  if (!sessions.length) {
+    tbody.innerHTML =
+      '<tr><td colspan="6" class="empty">Chưa có buổi tập nào. Hãy tạo buổi tập đầu tiên.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = sessions.map((session, index) => {
+    const maBuoi = sessionValue(session, "maBuoi", "MaBuoi", "id");
+    const ngayTap = sessionValue(session, "ngayTap", "NgayTap");
+    const gioTap = sessionValue(session, "gioTap", "GioTap");
+    const ghiChu = sessionValue(session, "ghiChu", "GhiChu");
+    const trangThai = sessionValue(session, "trangThai", "TrangThai") || "Đang mở";
+    const closed = sessionIsClosed(session);
+    const safeId = escapeHTML(maBuoi);
+    return `
+      <tr>
+        <td>${safeId}</td>
+        <td>${escapeHTML(formatSessionDate(ngayTap))}</td>
+        <td>${escapeHTML(formatSessionTime(gioTap))}</td>
+        <td>${escapeHTML(ghiChu || "—")}</td>
+        <td><span class="status">${escapeHTML(trangThai)}</span></td>
+        <td>
+          <button class="session-action" type="button"
+            data-session-index="${index}" data-session-action="select">Chọn</button>
+          ${closed ? "" : `<button class="session-action close" type="button"
+            data-session-index="${index}" data-session-action="close">Đóng</button>`}
+        </td>
+      </tr>`;
+  }).join("");
+}
+
+function formatSessionDate(value) {
+  if (!value) return "—";
+  const text = String(value);
+  const match = text.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return match ? `${match[3]}/${match[2]}/${match[1]}` : text;
+}
+
+function formatSessionTime(value) {
+  if (!value) return "—";
+  const text = String(value);
+  const match = text.match(/T?(\d{2}:\d{2})/);
+  return match ? match[1] : text;
+}
+
+async function createSession(event) {
+  event.preventDefault();
+  const ngayTap = $("sessionDate").value;
+  const gioTap = $("sessionTime").value;
+  const ghiChu = $("sessionNote").value.trim();
+
+  if (!ngayTap || !gioTap) {
+    $("sessionFormMessage").textContent = "Vui lòng chọn ngày và giờ tập.";
+    return;
+  }
+
+  const button = $("createSessionButton");
+  button.disabled = true;
+  button.textContent = "ĐANG TẠO...";
+
+  try {
+    const result = await apiRequest("createSession", {
+      data: {ngayTap, gioTap, ghiChu}
+    });
+    if (!result.success) {
+      throw new Error(result.message || "Không thể tạo buổi tập.");
+    }
+    $("sessionForm").reset();
+    $("sessionFormMessage").textContent =
+      result.data && result.data.message ? result.data.message :
+      (result.message || "Đã gửi yêu cầu tạo buổi tập thành công.");
+    showNotice("Đã tạo buổi tập. Danh sách đang được cập nhật.");
+    await loadSessions();
+  } catch (error) {
+    $("sessionFormMessage").textContent = error.message;
+    showNotice(error.message, true);
+  } finally {
+    button.disabled = false;
+    button.textContent = "＋ Tạo buổi tập";
+  }
+}
+
+async function closeSession(maBuoi) {
+  if (!confirm("Bạn muốn đóng buổi tập " + maBuoi + "?")) return;
+
+  try {
+    const result = await apiRequest("closeSession", {data: {maBuoi}});
+    if (!result.success) {
+      throw new Error(result.message || "Không thể đóng buổi tập.");
+    }
+    showNotice("Đã gửi yêu cầu đóng buổi tập.");
+    await loadSessions();
+  } catch (error) {
+    showNotice(error.message, true);
+  }
+}
+
+function selectSession(session) {
+  selectedSession = session;
+  const maBuoi = sessionValue(session, "maBuoi", "MaBuoi", "id");
+  const ngayTap = sessionValue(session, "ngayTap", "NgayTap");
+  const gioTap = sessionValue(session, "gioTap", "GioTap");
+  $("selectedSessionInfo").textContent =
+    `Buổi tập đã chọn: ${maBuoi} · ${formatSessionDate(ngayTap)} · ${formatSessionTime(gioTap)}.`;
+  document.querySelector('.tab[data-page="attendance"]').click();
+}
+
 $("loginForm").addEventListener("submit", async event => {
   event.preventDefault();
 
@@ -482,6 +722,30 @@ $("loginForm").addEventListener("submit", async event => {
   } finally {
     $("loginButton").disabled = false;
     $("loginButton").textContent = "ĐĂNG NHẬP";
+  }
+});
+
+$("sessionForm").addEventListener("submit", createSession);
+
+$("refreshSessionsButton").addEventListener("click", async () => {
+  try {
+    await loadSessions();
+    showNotice("Đã làm mới danh sách buổi tập.");
+  } catch (error) {
+    showNotice(error.message, true);
+  }
+});
+
+$("sessionRows").addEventListener("click", event => {
+  const button = event.target.closest("button[data-session-action]");
+  if (!button) return;
+  const session = sessions[Number(button.dataset.sessionIndex)];
+  if (!session) return;
+  if (button.dataset.sessionAction === "select") {
+    selectSession(session);
+  } else if (button.dataset.sessionAction === "close") {
+    const maBuoi = sessionValue(session, "maBuoi", "MaBuoi", "id");
+    closeSession(maBuoi);
   }
 });
 
@@ -515,8 +779,16 @@ document.querySelectorAll(".tab").forEach(tab => {
 
     tab.classList.add("active");
     $(tab.dataset.page).classList.remove("hidden");
+    if (tab.dataset.page === "sessions" && token) {
+      loadSessions().catch(error => showNotice(error.message, true));
+    }
   });
 });
+
+// Mặc định ngày tập là hôm nay theo giờ trên thiết bị.
+const today = new Date();
+$("sessionDate").value =
+  `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,"0")}-${String(today.getDate()).padStart(2,"0")}`;
 
 // Khôi phục phiên đăng nhập trong tab hiện tại
 async function initialize() {
