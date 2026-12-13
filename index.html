@@ -8,266 +8,532 @@
   <title>NTL Football</title>
   <style>
     :root {
-      --green: #123c2b;
-      --lime: #b8e34b;
-      --bg: #f3f6f2;
-      --text: #1d2b23;
-      --muted: #718078;
-      --white: #fff;
+      --green:#123c2b;
+      --lime:#b8e34b;
+      --bg:#f3f6f2;
+      --text:#1d2b23;
+      --muted:#718078;
+      --white:#fff;
+      --red:#b42318;
     }
-    * { box-sizing: border-box; }
+    * {box-sizing:border-box}
     body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
+      margin:0;
+      font-family:Arial,sans-serif;
+      background:var(--bg);
+      color:var(--text);
     }
     header {
-      background: var(--green);
-      color: white;
-      padding: 20px;
+      background:var(--green);
+      color:white;
+      padding:18px 20px;
     }
     .top {
-      max-width: 1100px;
-      margin: auto;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
+      max-width:1100px;
+      margin:auto;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
     }
-    .brand { font-size: 23px; font-weight: 800; letter-spacing: 1px; }
-    .sub { color: #d5e4d9; font-size: 12px; margin-top: 5px; }
+    .brand {font-size:23px;font-weight:800;letter-spacing:1px}
+    .sub {color:#d5e4d9;font-size:12px;margin-top:5px}
     .coach {
-      border: 1px solid #668171;
-      border-radius: 20px;
-      padding: 7px 12px;
-      font-size: 12px;
+      border:1px solid #668171;
+      border-radius:20px;
+      padding:8px 12px;
+      font-size:12px;
+      cursor:pointer;
+      color:white;
+      background:transparent;
     }
-    main { max-width: 1100px; margin: 22px auto; padding: 0 16px 40px; }
+    main {
+      max-width:1100px;
+      margin:22px auto;
+      padding:0 16px 40px;
+    }
+    h2 {font-size:19px;margin:22px 0 14px}
     .notice {
-      background: #fff8df;
-      border: 1px solid #f0d98a;
-      color: #725a16;
-      border-radius: 12px;
-      padding: 12px 14px;
-      font-size: 13px;
-      margin-bottom: 18px;
+      background:#e7f5e9;
+      border:1px solid #b8dfbf;
+      color:#24743b;
+      border-radius:12px;
+      padding:12px 14px;
+      font-size:13px;
+      margin-bottom:18px;
     }
-    h2 { font-size: 19px; margin: 22px 0 14px; }
+    .notice.error {
+      background:#fff0ee;
+      border-color:#f3c1bb;
+      color:var(--red);
+    }
     .cards {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 12px;
+      display:grid;
+      grid-template-columns:repeat(4,1fr);
+      gap:12px;
     }
-    .card, .panel {
-      background: var(--white);
-      border-radius: 16px;
-      padding: 18px;
-      box-shadow: 0 2px 10px #183c2b0b;
+    .card,.panel {
+      background:white;
+      border-radius:16px;
+      padding:18px;
+      box-shadow:0 2px 10px #183c2b0b;
     }
-    .card-label { color: var(--muted); font-size: 13px; }
-    .number { font-size: 28px; font-weight: 800; margin-top: 9px; }
-    .icon { font-size: 22px; margin-bottom: 10px; }
+    .card-label {color:var(--muted);font-size:13px}
+    .number {font-size:28px;font-weight:800;margin-top:9px}
+    .icon {font-size:22px;margin-bottom:10px}
     .tabs {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      margin: 22px 0 16px;
-      padding-bottom: 4px;
+      display:flex;
+      gap:8px;
+      overflow-x:auto;
+      margin:22px 0 16px;
+      padding-bottom:4px;
     }
     .tab {
-      border: 0;
-      border-radius: 10px;
-      padding: 11px 15px;
-      background: white;
-      color: var(--text);
-      font-weight: 700;
-      white-space: nowrap;
-      cursor: pointer;
+      border:0;
+      border-radius:10px;
+      padding:11px 15px;
+      background:white;
+      color:var(--text);
+      font-weight:700;
+      white-space:nowrap;
+      cursor:pointer;
     }
-    .tab.active { background: var(--green); color: white; }
-    .panel { min-height: 240px; }
+    .tab.active {background:var(--green);color:white}
+    .panel {min-height:220px}
     .panel-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-bottom: 16px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      flex-wrap:wrap;
+      margin-bottom:16px;
     }
-    .panel-head h2 { margin: 0; }
+    .panel-head h2 {margin:0}
     button.primary {
-      border: 0;
-      background: var(--green);
-      color: white;
-      padding: 11px 16px;
-      border-radius: 10px;
-      font-weight: 700;
-      cursor: pointer;
+      border:0;
+      background:var(--green);
+      color:white;
+      padding:11px 16px;
+      border-radius:10px;
+      font-weight:700;
+      cursor:pointer;
     }
-    button:disabled { opacity: .5; cursor: not-allowed; }
-    table { width: 100%; border-collapse: collapse; }
-    th, td {
-      text-align: left;
-      padding: 13px 10px;
-      border-bottom: 1px solid #edf0ed;
-      font-size: 14px;
+    button:disabled {opacity:.5;cursor:not-allowed}
+    input {
+      width:100%;
+      padding:12px;
+      border:1px solid #dce4dd;
+      border-radius:10px;
+      font-size:15px;
+      outline:none;
     }
-    th { color: var(--muted); font-size: 12px; }
+    input:focus {border-color:var(--green)}
+    .search {max-width:340px}
+    table {width:100%;border-collapse:collapse}
+    th,td {
+      text-align:left;
+      padding:13px 10px;
+      border-bottom:1px solid #edf0ed;
+      font-size:14px;
+    }
+    th {color:var(--muted);font-size:12px}
     .status {
-      display: inline-block;
-      background: #e7f5e9;
-      color: #24743b;
-      padding: 5px 9px;
-      border-radius: 20px;
-      font-size: 12px;
+      display:inline-block;
+      background:#e7f5e9;
+      color:#24743b;
+      padding:5px 9px;
+      border-radius:20px;
+      font-size:12px;
     }
-    .scan {
-      text-align: center;
-      max-width: 430px;
-      margin: 12px auto;
-      padding: 28px 18px;
-      border: 2px dashed #c9d5cc;
-      border-radius: 16px;
+    .muted {color:var(--muted);font-size:13px;line-height:1.6}
+    .hidden {display:none!important}
+    .fee {font-size:25px;font-weight:800;color:var(--green)}
+    .empty {
+      text-align:center;
+      padding:25px 10px;
+      color:var(--muted);
+      font-size:14px;
     }
-    .scan-symbol { font-size: 56px; }
-    .muted { color: var(--muted); font-size: 13px; line-height: 1.6; }
-    .hidden { display: none; }
-    .fee { font-size: 25px; font-weight: 800; color: var(--green); }
-    footer { text-align: center; color: var(--muted); font-size: 12px; padding: 22px; }
-    @media (max-width: 700px) {
-      .cards { grid-template-columns: repeat(2, 1fr); }
-      .card { padding: 14px; }
-      .number { font-size: 24px; }
-      th, td { padding: 11px 7px; font-size: 12px; }
-      main { margin-top: 16px; }
+    .login-wrap {
+      position:fixed;
+      inset:0;
+      background:#071b12dd;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      padding:20px;
+      z-index:10;
+    }
+    .login-box {
+      background:white;
+      width:100%;
+      max-width:380px;
+      border-radius:18px;
+      padding:25px;
+      box-shadow:0 15px 50px #0003;
+    }
+    .login-logo {font-size:32px;text-align:center}
+    .login-box h2 {text-align:center;margin:10px 0 5px}
+    .login-box p {text-align:center}
+    .login-box input {margin:12px 0}
+    .login-box button {width:100%}
+    .login-error {
+      color:var(--red);
+      font-size:13px;
+      margin:10px 0;
+      min-height:18px;
+    }
+    footer {
+      text-align:center;
+      color:var(--muted);
+      font-size:12px;
+      padding:22px;
+    }
+    @media(max-width:700px) {
+      .cards {grid-template-columns:repeat(2,1fr)}
+      .card {padding:14px}
+      .number {font-size:24px}
+      th,td {padding:11px 7px;font-size:12px}
+      main {margin-top:16px}
+      .brand {font-size:20px}
     }
   </style>
 </head>
 <body>
-  <header>
-    <div class="top">
-      <div>
-        <div class="brand">⚽ NTL FOOTBALL</div>
-        <div class="sub">HỆ THỐNG QUẢN LÝ CLB BÓNG ĐÁ HỌC ĐƯỜNG</div>
-      </div>
-      <div class="coach">KHU VỰC HLV</div>
+
+<header>
+  <div class="top">
+    <div>
+      <div class="brand">⚽ NTL FOOTBALL</div>
+      <div class="sub">CLB BÓNG ĐÁ HỌC ĐƯỜNG NGUYỄN THỊ LẮNG</div>
     </div>
-  </header>
+    <button class="coach" id="accountButton">🔒 Đăng nhập HLV</button>
+  </div>
+</header>
 
-  <main>
-    <div class="notice">
-      ⚙️ Bản giao diện thử nghiệm. Dữ liệu hiện tại là dữ liệu mẫu,
-      chưa kết nối và chưa ghi vào Google Sheets.
+<main>
+  <div id="notice" class="notice">
+    Đang kiểm tra kết nối hệ thống...
+  </div>
+
+  <h2>Tổng quan câu lạc bộ</h2>
+  <section class="cards">
+    <div class="card">
+      <div class="icon">👦</div>
+      <div class="card-label">Học sinh đang học</div>
+      <div class="number" id="studentCount">—</div>
     </div>
+    <div class="card">
+      <div class="icon">📅</div>
+      <div class="card-label">Buổi tập hôm nay</div>
+      <div class="number">—</div>
+    </div>
+    <div class="card">
+      <div class="icon">✅</div>
+      <div class="card-label">Đã điểm danh hôm nay</div>
+      <div class="number">—</div>
+    </div>
+    <div class="card">
+      <div class="icon">💰</div>
+      <div class="card-label">Học phí mỗi tháng</div>
+      <div class="number" style="font-size:21px">350.000đ</div>
+    </div>
+  </section>
 
-    <h2>Tổng quan câu lạc bộ</h2>
-    <section class="cards">
-      <div class="card">
-        <div class="icon">👦</div>
-        <div class="card-label">Học sinh thử nghiệm</div>
-        <div class="number" id="studentCount">3</div>
-      </div>
-      <div class="card">
-        <div class="icon">📅</div>
-        <div class="card-label">Buổi tập hôm nay</div>
-        <div class="number">0</div>
-      </div>
-      <div class="card">
-        <div class="icon">✅</div>
-        <div class="card-label">Đã điểm danh</div>
-        <div class="number">0</div>
-      </div>
-      <div class="card">
-        <div class="icon">💰</div>
-        <div class="card-label">Học phí mỗi tháng</div>
-        <div class="number" style="font-size:21px">350.000đ</div>
-      </div>
-    </section>
+  <nav class="tabs">
+    <button class="tab active" data-page="home">Tổng quan</button>
+    <button class="tab" data-page="students">Học sinh</button>
+    <button class="tab" data-page="attendance">Điểm danh QR</button>
+    <button class="tab" data-page="fees">Học phí</button>
+    <button class="tab" data-page="reports">Báo cáo</button>
+  </nav>
 
-    <nav class="tabs">
-      <button class="tab active" data-page="home">Tổng quan</button>
-      <button class="tab" data-page="students">Học sinh</button>
-      <button class="tab" data-page="attendance">Điểm danh QR</button>
-      <button class="tab" data-page="fees">Học phí</button>
-      <button class="tab" data-page="reports">Báo cáo</button>
-    </nav>
+  <section id="home" class="panel page">
+    <h2>Chào mừng đến với NTL Football!</h2>
+    <p class="muted">
+      Hệ thống quản lý học sinh, buổi tập, điểm danh và học phí
+      của câu lạc bộ bóng đá học đường Nguyễn Thị Lắng.
+    </p>
+    <p class="muted" id="welcomeText">
+      Vui lòng đăng nhập bằng tài khoản huấn luyện viên để sử dụng hệ thống.
+    </p>
+  </section>
 
-    <section id="home" class="panel page">
-      <h2>Chào mừng đến với NTL Football!</h2>
-      <p class="muted">
-        Hệ thống hỗ trợ HLV quản lý danh sách học sinh, buổi tập,
-        điểm danh bằng mã QR và theo dõi học phí hằng tháng.
-      </p>
-      <p class="muted">Hãy chọn chức năng ở thanh điều hướng phía trên để bắt đầu.</p>
-    </section>
+  <section id="students" class="panel page hidden">
+    <div class="panel-head">
+      <h2>Danh sách học sinh</h2>
+      <span class="status" id="studentBadge">Chưa tải dữ liệu</span>
+    </div>
+    <input class="search" id="studentSearch"
+      placeholder="🔎 Tìm theo tên, mã học sinh hoặc lớp...">
+    <div style="overflow-x:auto;margin-top:15px">
+      <table>
+        <thead>
+          <tr>
+            <th>Mã HS</th>
+            <th>Họ và tên</th>
+            <th>Lớp</th>
+            <th>Trạng thái</th>
+          </tr>
+        </thead>
+        <tbody id="studentRows">
+          <tr><td colspan="4" class="empty">Vui lòng đăng nhập để tải dữ liệu.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
 
-    <section id="students" class="panel page hidden">
-      <div class="panel-head">
-        <h2>Danh sách học sinh</h2>
-        <span class="status">3 học sinh mẫu</span>
-      </div>
-      <div style="overflow-x:auto">
-        <table>
-          <thead>
-            <tr><th>Mã HS</th><th>Họ và tên</th><th>Lớp</th><th>Trạng thái</th></tr>
-          </thead>
-          <tbody id="studentRows">
-            <tr><td>NTL001</td><td>Nguyễn Văn An</td><td>3A</td><td><span class="status">Đang học</span></td></tr>
-            <tr><td>NTL002</td><td>Trần Minh Khang</td><td>4A</td><td><span class="status">Đang học</span></td></tr>
-            <tr><td>NTL003</td><td>Lê Hoàng Nam</td><td>3B</td><td><span class="status">Đang học</span></td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
+  <section id="attendance" class="panel page hidden">
+    <h2>Điểm danh bằng mã QR</h2>
+    <div class="empty">
+      📷
+      <p>Chức năng quét QR sẽ được tích hợp sau khi hoàn thiện kiểm thử dữ liệu học sinh.</p>
+    </div>
+  </section>
 
-    <section id="attendance" class="panel page hidden">
-      <h2>Điểm danh bằng mã QR</h2>
-      <div class="scan">
-        <div class="scan-symbol">▦</div>
-        <h3>Quét mã QR học sinh</h3>
-        <p class="muted">
-          Chức năng camera sẽ được tích hợp ở bước tiếp theo,
-          sau khi hoàn thiện kết nối và bảo mật backend.
-        </p>
-        <button class="primary" disabled>Camera chưa được kết nối</button>
-      </div>
-    </section>
+  <section id="fees" class="panel page hidden">
+    <h2>Quản lý học phí</h2>
+    <p class="muted">Mức học phí mỗi học sinh:</p>
+    <div class="fee">350.000 VNĐ / tháng</div>
+    <p class="muted">
+      Chức năng theo dõi đã đóng, còn thiếu và đóng một phần sẽ được triển khai ở bước tiếp theo.
+    </p>
+  </section>
 
-    <section id="fees" class="panel page hidden">
-      <h2>Quản lý học phí</h2>
-      <p class="muted">Mức học phí dự kiến mỗi học sinh:</p>
-      <div class="fee">350.000 VNĐ / tháng</div>
-      <p class="muted">
-        Bước tiếp theo sẽ bổ sung danh sách đã đóng, chưa đóng,
-        đóng một phần và số tiền còn thiếu.
-      </p>
-    </section>
+  <section id="reports" class="panel page hidden">
+    <h2>Báo cáo hoạt động</h2>
+    <p class="muted">
+      Báo cáo chuyên cần, số buổi tập và học phí sẽ được bổ sung sau.
+    </p>
+  </section>
+</main>
 
-    <section id="reports" class="panel page hidden">
-      <h2>Báo cáo hoạt động</h2>
-      <p class="muted">
-        Báo cáo chuyên cần, số buổi tập, học phí phải thu,
-        đã thu và còn thiếu sẽ hiển thị tại đây sau khi kết nối backend.
-      </p>
-    </section>
-  </main>
+<footer>
+  NTL FOOTBALL · Quản lý câu lạc bộ bóng đá học đường
+</footer>
 
-  <footer>NTL FOOTBALL · Quản lý câu lạc bộ bóng đá học đường</footer>
+<!-- Hộp đăng nhập -->
+<div class="login-wrap hidden" id="loginModal">
+  <div class="login-box">
+    <div class="login-logo">⚽</div>
+    <h2>NTL FOOTBALL</h2>
+    <p class="muted">Đăng nhập khu vực huấn luyện viên</p>
+    <form id="loginForm">
+      <input
+        type="password"
+        id="pinInput"
+        placeholder="Nhập mã PIN huấn luyện viên"
+        inputmode="numeric"
+        autocomplete="current-password"
+        required
+      >
+      <div class="login-error" id="loginError"></div>
+      <button class="primary" id="loginButton" type="submit">
+        ĐĂNG NHẬP
+      </button>
+    </form>
+  </div>
+</div>
 
-  <script>
-    const tabs = document.querySelectorAll(".tab");
-    const pages = document.querySelectorAll(".page");
+<script>
+const API_URL =
+  "https://ntl-football-api.giangcuongnguyen.workers.dev/";
 
-    tabs.forEach(tab => {
-      tab.addEventListener("click", () => {
-        tabs.forEach(item => item.classList.remove("active"));
-        pages.forEach(page => page.classList.add("hidden"));
+let students = [];
+let token = sessionStorage.getItem("ntl_token") || "";
 
-        tab.classList.add("active");
-        document.getElementById(tab.dataset.page).classList.remove("hidden");
-      });
-    });
-  </script>
+const $ = id => document.getElementById(id);
+
+function showNotice(message, error = false) {
+  $("notice").textContent = message;
+  $("notice").className = error ? "notice error" : "notice";
+}
+
+function showLogin() {
+  $("loginModal").classList.remove("hidden");
+  $("pinInput").focus();
+}
+
+function hideLogin() {
+  $("loginModal").classList.add("hidden");
+  $("pinInput").value = "";
+  $("loginError").textContent = "";
+}
+
+function logout(message = "Bạn đã đăng xuất.") {
+  token = "";
+  students = [];
+  sessionStorage.removeItem("ntl_token");
+  $("studentCount").textContent = "—";
+  $("studentBadge").textContent = "Chưa tải dữ liệu";
+  $("studentRows").innerHTML =
+    '<tr><td colspan="4" class="empty">Vui lòng đăng nhập để tải dữ liệu.</td></tr>';
+  $("accountButton").textContent = "🔒 Đăng nhập HLV";
+  $("welcomeText").textContent =
+    "Vui lòng đăng nhập bằng tài khoản huấn luyện viên để sử dụng hệ thống.";
+  showNotice(message);
+  showLogin();
+}
+
+async function apiRequest(action, extra = {}) {
+  const response = await fetch(API_URL, {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({
+      action,
+      token,
+      ...extra
+    })
+  });
+
+  if (!response.ok) {
+    throw new Error("Lỗi kết nối máy chủ: " + response.status);
+  }
+
+  return await response.json();
+}
+
+async function login(pin) {
+  const result = await apiRequest("login", {pin});
+
+  if (!result.success || !result.token) {
+    throw new Error(result.message || "Đăng nhập thất bại.");
+  }
+
+  token = result.token;
+  sessionStorage.setItem("ntl_token", token);
+  hideLogin();
+  $("accountButton").textContent = "🚪 Đăng xuất";
+  $("welcomeText").textContent =
+    "Bạn đã đăng nhập thành công. Chúc HLV có một buổi tập hiệu quả!";
+  await loadStudents();
+}
+
+async function loadStudents() {
+  showNotice("Đang tải danh sách học sinh từ Google Sheets...");
+
+  const result = await apiRequest("getStudents");
+
+  if (!result.success) {
+    if ((result.message || "").includes("Phiên đăng nhập")) {
+      logout("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.");
+      return;
+    }
+    throw new Error(result.message || "Không thể tải danh sách học sinh.");
+  }
+
+  if (!Array.isArray(result.data)) {
+    throw new Error("Dữ liệu học sinh trả về không đúng định dạng.");
+  }
+
+  students = result.data;
+  renderStudents(students);
+
+  $("studentCount").textContent = students.length;
+  $("studentBadge").textContent = students.length + " học sinh";
+  $("accountButton").textContent = "🚪 Đăng xuất";
+
+  showNotice("Đã kết nối Google Sheets và tải dữ liệu học sinh thành công.");
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[char]);
+}
+
+function renderStudents(list) {
+  const tbody = $("studentRows");
+
+  if (!list.length) {
+    tbody.innerHTML =
+      '<tr><td colspan="4" class="empty">Không tìm thấy học sinh.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = list.map(student => `
+    <tr>
+      <td>${escapeHTML(student.maHS)}</td>
+      <td><strong>${escapeHTML(student.hoTen)}</strong></td>
+      <td>${escapeHTML(student.lop)}</td>
+      <td><span class="status">${escapeHTML(student.trangThai)}</span></td>
+    </tr>
+  `).join("");
+}
+
+$("loginForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const pin = $("pinInput").value.trim();
+  if (!pin) return;
+
+  $("loginButton").disabled = true;
+  $("loginButton").textContent = "ĐANG ĐĂNG NHẬP...";
+  $("loginError").textContent = "";
+
+  try {
+    await login(pin);
+  } catch (error) {
+    $("loginError").textContent = error.message;
+  } finally {
+    $("loginButton").disabled = false;
+    $("loginButton").textContent = "ĐĂNG NHẬP";
+  }
+});
+
+$("accountButton").addEventListener("click", () => {
+  if (token) {
+    logout("Bạn đã đăng xuất khỏi NTL Football.");
+  } else {
+    showLogin();
+  }
+});
+
+$("studentSearch").addEventListener("input", event => {
+  const keyword = event.target.value.trim().toLowerCase();
+
+  const filtered = students.filter(student =>
+    [student.maHS, student.hoTen, student.lop]
+      .some(value => String(value || "").toLowerCase().includes(keyword))
+  );
+
+  renderStudents(filtered);
+});
+
+document.querySelectorAll(".tab").forEach(tab => {
+  tab.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach(item =>
+      item.classList.remove("active")
+    );
+    document.querySelectorAll(".page").forEach(page =>
+      page.classList.add("hidden")
+    );
+
+    tab.classList.add("active");
+    $(tab.dataset.page).classList.remove("hidden");
+  });
+});
+
+// Khôi phục phiên đăng nhập trong tab hiện tại
+async function initialize() {
+  if (!token) {
+    showNotice("Hệ thống sẵn sàng. Vui lòng đăng nhập HLV.");
+    showLogin();
+    return;
+  }
+
+  try {
+    await loadStudents();
+  } catch (error) {
+    logout(error.message + " Vui lòng đăng nhập lại.");
+  }
+}
+
+initialize();
+</script>
 </body>
 </html>
