@@ -138,6 +138,11 @@
     }
     input:focus {border-color:var(--green)}
     .search {max-width:340px}
+    .month-input {
+      width:auto;
+      padding:9px 12px;
+      font-size:14px;
+    }
     .session-form {
       background:#f7faf7;
       border:1px solid #e3ebe4;
@@ -189,14 +194,44 @@
       border-radius:20px;
       font-size:12px;
     }
+    .status.unpaid {
+      background:#fff0ee;
+      color:var(--red);
+    }
     .muted {color:var(--muted);font-size:13px;line-height:1.6}
     .hidden {display:none!important}
-    .fee {font-size:25px;font-weight:800;color:var(--green)}
     .empty {
       text-align:center;
       padding:25px 10px;
       color:var(--muted);
       font-size:14px;
+    }
+    /* Thống kê mini cho Học phí & Báo cáo */
+    .mini-stats {
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:10px;
+      margin:14px 0 18px;
+    }
+    .mini-stat {
+      background:#f7faf7;
+      border:1px solid #e3ebe4;
+      border-radius:12px;
+      padding:12px 14px;
+    }
+    .mini-stat-label {color:var(--muted);font-size:12px}
+    .mini-stat-val {font-size:20px;font-weight:800;margin-top:4px;color:var(--green)}
+    .fee-input {
+      width:120px;
+      padding:7px 9px;
+      font-size:14px;
+      text-align:right;
+    }
+    .paid-check {
+      width:20px;
+      height:20px;
+      accent-color:var(--green);
+      cursor:pointer;
     }
     /* Khung quét QR & phản hồi */
     .scan-controls {
@@ -278,7 +313,7 @@
       padding:22px;
     }
 
-    /* Vùng in thẻ QR A4 (ẩn trên màn hình bình thường) */
+    /* Vùng in thẻ QR A4 */
     #printArea {display:none}
     @media print {
       header, main, footer, .login-wrap {display:none!important}
@@ -327,12 +362,14 @@
 
     @media(max-width:700px) {
       .cards {grid-template-columns:repeat(2,1fr)}
+      .mini-stats {grid-template-columns:1fr}
       .card {padding:14px}
       .number {font-size:24px}
-      th,td {padding:11px 7px;font-size:12px}
+      th,td {padding:10px 6px;font-size:12px}
       main {margin-top:16px}
       .brand {font-size:20px}
       .form-grid {grid-template-columns:1fr}
+      .fee-input {width:92px;font-size:13px}
     }
   </style>
 </head>
@@ -372,7 +409,7 @@
     </div>
     <div class="card">
       <div class="icon">💰</div>
-      <div class="card-label">Học phí mỗi tháng</div>
+      <div class="card-label">Học phí cơ bản</div>
       <div class="number" style="font-size:21px">350.000đ</div>
     </div>
   </section>
@@ -389,7 +426,7 @@
   <section id="home" class="panel page">
     <h2>Chào mừng đến với NTL Football!</h2>
     <p class="muted">
-      Hệ thống quản lý học sinh, buổi tập, điểm danh và học phí
+      Hệ thống quản lý học sinh, buổi tập, điểm danh QR, học phí và báo cáo
       của câu lạc bộ bóng đá học đường Nguyễn Thị Lắng.
     </p>
     <p class="muted" id="welcomeText">
@@ -510,20 +547,100 @@
     </div>
   </section>
 
+  <!-- TAB HỌC PHÍ -->
   <section id="fees" class="panel page hidden">
-    <h2>Quản lý học phí</h2>
-    <p class="muted">Mức học phí mỗi học sinh:</p>
-    <div class="fee">350.000 VNĐ / tháng</div>
-    <p class="muted">
-      Chức năng theo dõi đã đóng, còn thiếu và đóng một phần sẽ được triển khai ở bước tiếp theo.
+    <div class="panel-head">
+      <h2>Quản lý học phí theo tháng</h2>
+      <div class="head-actions">
+        <input type="month" id="feeMonth" class="month-input">
+        <button class="primary" id="loadFeesBtn" type="button">↻ Tải học phí</button>
+      </div>
+    </div>
+
+    <div class="mini-stats">
+      <div class="mini-stat">
+        <div class="mini-stat-label">Đã đóng</div>
+        <div class="mini-stat-val" id="feePaidCount">0 / 0 em</div>
+      </div>
+      <div class="mini-stat">
+        <div class="mini-stat-label">Tổng đã thu</div>
+        <div class="mini-stat-val" id="feeCollectedTotal">0đ</div>
+      </div>
+      <div class="mini-stat">
+        <div class="mini-stat-label">Còn chưa thu</div>
+        <div class="mini-stat-val" id="feeRemainingTotal" style="color:var(--red)">0đ</div>
+      </div>
+    </div>
+
+    <input class="search" id="feeSearch" placeholder="🔎 Tìm học sinh hoặc lớp...">
+    <p class="muted" style="margin:10px 0 0">
+      Nhập mức học phí riêng cho từng em (nếu khác 350.000đ) rồi tích vào ô <strong>Đã đóng</strong> để lưu.
     </p>
+
+    <div style="overflow-x:auto;margin-top:12px">
+      <table>
+        <thead>
+          <tr>
+            <th>Mã HS</th>
+            <th>Họ và tên</th>
+            <th>Lớp</th>
+            <th>Mức học phí (VNĐ)</th>
+            <th style="text-align:center">Đã đóng</th>
+            <th>Ngày đóng</th>
+          </tr>
+        </thead>
+        <tbody id="feeRows">
+          <tr><td colspan="6" class="empty">Chọn tháng và bấm Tải học phí.</td></tr>
+        </tbody>
+      </table>
+    </div>
   </section>
 
+  <!-- TAB BÁO CÁO -->
   <section id="reports" class="panel page hidden">
-    <h2>Báo cáo hoạt động</h2>
-    <p class="muted">
-      Báo cáo chuyên cần, số buổi tập và học phí sẽ được bổ sung sau.
-    </p>
+    <div class="panel-head">
+      <h2>Báo cáo chuyên cần & học phí</h2>
+      <div class="head-actions">
+        <input type="month" id="reportMonth" class="month-input">
+        <button class="primary" id="loadReportBtn" type="button">📊 Xem báo cáo</button>
+      </div>
+    </div>
+
+    <div class="mini-stats">
+      <div class="mini-stat">
+        <div class="mini-stat-label">Tổng buổi tập trong tháng</div>
+        <div class="mini-stat-val" id="repTotalSessions">—</div>
+      </div>
+      <div class="mini-stat">
+        <div class="mini-stat-label">Tổng lượt điểm danh</div>
+        <div class="mini-stat-val" id="repTotalAttendance">—</div>
+      </div>
+      <div class="mini-stat">
+        <div class="mini-stat-label">Học phí đã thu</div>
+        <div class="mini-stat-val" id="repCollected">—</div>
+      </div>
+    </div>
+
+    <input class="search" id="reportSearch" placeholder="🔎 Lọc báo cáo theo tên hoặc mã HS...">
+
+    <div style="overflow-x:auto;margin-top:14px">
+      <table>
+        <thead>
+          <tr>
+            <th>Mã HS</th>
+            <th>Họ và tên</th>
+            <th>Lớp</th>
+            <th>Số buổi điểm danh</th>
+            <th>Số buổi vắng</th>
+            <th>Học phí</th>
+            <th>Đóng phí</th>
+          </tr>
+        </thead>
+        <tbody id="reportRows">
+          <tr><td colspan="7" class="empty">Chọn tháng và bấm Xem báo cáo.</td></tr>
+        </tbody>
+      </table>
+    </div>
   </section>
 </main>
 
@@ -567,6 +684,8 @@ let selectedSession = null;
 let attendanceList = [];
 let checkedInSet = new Set();
 let recentScanLock = new Map();
+let feeList = [];
+let reportDetailList = [];
 let html5QrCode = null;
 let isScanning = false;
 let token = sessionStorage.getItem("ntl_token") || "";
@@ -576,6 +695,20 @@ const $ = id => document.getElementById(id);
 function showNotice(message, error = false) {
   $("notice").textContent = message;
   $("notice").className = error ? "notice error" : "notice";
+}
+
+function formatMoney(amount) {
+  return Number(amount || 0).toLocaleString("vi-VN") + "đ";
+}
+
+function getTodayISO() {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`;
+}
+
+function getCurrentMonthISO() {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}`;
 }
 
 function showLogin() {
@@ -596,6 +729,8 @@ function logout(message = "Bạn đã đăng xuất.") {
   sessions = [];
   selectedSession = null;
   attendanceList = [];
+  feeList = [];
+  reportDetailList = [];
   checkedInSet.clear();
   recentScanLock.clear();
   sessionStorage.removeItem("ntl_token");
@@ -607,6 +742,10 @@ function logout(message = "Bạn đã đăng xuất.") {
   $("attendanceCountBadge").textContent = "0 học sinh";
   $("attendanceRows").innerHTML =
     '<tr><td colspan="5" class="empty">Chưa có học sinh nào được điểm danh.</td></tr>';
+  $("feeRows").innerHTML =
+    '<tr><td colspan="6" class="empty">Vui lòng đăng nhập để xem học phí.</td></tr>';
+  $("reportRows").innerHTML =
+    '<tr><td colspan="7" class="empty">Vui lòng đăng nhập để xem báo cáo.</td></tr>';
   $("scanFeedback").classList.add("hidden");
   $("studentCount").textContent = "—";
   $("todaySessionCount").textContent = "—";
@@ -725,11 +864,6 @@ function sessionIsClosed(session) {
   const status = String(fieldValue(session, "trangThai", "TrangThai", "status")).toLowerCase();
   return status.includes("đóng") || status.includes("đã kết thúc") ||
     status.includes("ket thuc") || status.includes("closed");
-}
-
-function getTodayISO() {
-  const now = new Date();
-  return `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`;
 }
 
 async function loadSessions() {
@@ -1015,7 +1149,6 @@ async function handleCheckin(rawCode) {
   const maHS = String(rawCode || "").trim().toUpperCase();
   if (!maHS) return;
 
-  // Chống camera quét lặp cùng 1 thẻ trong 3 giây
   const now = Date.now();
   if (recentScanLock.has(maHS) && now - recentScanLock.get(maHS) < 3000) return;
   recentScanLock.set(maHS, now);
@@ -1029,7 +1162,6 @@ async function handleCheckin(rawCode) {
     return;
   }
 
-  // Chống trùng ngay trên máy HLV
   if (checkedInSet.has(maHS)) {
     showScanFeedback(`⚠️ ${student.hoTen} (${student.maHS}) đã điểm danh buổi này rồi.`, "warn");
     playBeep("warn");
@@ -1048,7 +1180,6 @@ async function handleCheckin(rawCode) {
       }
     });
 
-    // Apps Script doPost bọc kết quả trả về trong { success: true, data: payload }
     if (!result.success) {
       if ((result.message || "").includes("Phiên đăng nhập")) {
         logout("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.");
@@ -1127,6 +1258,186 @@ async function stopScanner() {
   $("stopScanBtn").classList.add("hidden");
 }
 
+/* ================= QUẢN LÝ HỌC PHÍ ================= */
+async function loadFees() {
+  const thang = $("feeMonth").value || getCurrentMonthISO();
+  $("feeRows").innerHTML = '<tr><td colspan="6" class="empty">Đang tải danh sách học phí...</td></tr>';
+
+  try {
+    const result = await apiRequest("getFees", { data: { thang } });
+    if (!result.success) {
+      if ((result.message || "").includes("Phiên đăng nhập")) {
+        logout("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.");
+        return;
+      }
+      throw new Error(result.message || "Không thể tải học phí.");
+    }
+
+    feeList = Array.isArray(result.data) ? result.data : [];
+    renderFees();
+  } catch (error) {
+    $("feeRows").innerHTML =
+      `<tr><td colspan="6" class="empty">Lỗi: ${escapeHTML(error.message)}</td></tr>`;
+    showNotice(error.message, true);
+  }
+}
+
+function updateFeeSummary() {
+  const paidItems = feeList.filter(item => item.daDong === "Có");
+  const collected = paidItems.reduce((sum, item) => sum + Number(item.soTien || 0), 0);
+  const totalExpected = feeList.reduce((sum, item) => sum + Number(item.soTien || 0), 0);
+  const remaining = Math.max(0, totalExpected - collected);
+
+  $("feePaidCount").textContent = `${paidItems.length} / ${feeList.length} em`;
+  $("feeCollectedTotal").textContent = formatMoney(collected);
+  $("feeRemainingTotal").textContent = formatMoney(remaining);
+}
+
+function renderFees() {
+  updateFeeSummary();
+  const keyword = $("feeSearch").value.trim().toLowerCase();
+  const filtered = keyword
+    ? feeList.filter(item =>
+        [item.maHS, item.hoTen, item.lop].some(v => String(v || "").toLowerCase().includes(keyword))
+      )
+    : feeList;
+
+  const tbody = $("feeRows");
+  if (!filtered.length) {
+    tbody.innerHTML = '<tr><td colspan="6" class="empty">Không có học sinh nào.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = filtered.map(item => {
+    const isPaid = item.daDong === "Có";
+    const safeMa = escapeHTML(item.maHS);
+    return `
+      <tr data-fee-mahs="${safeMa}">
+        <td><strong>${safeMa}</strong></td>
+        <td>${escapeHTML(item.hoTen)}</td>
+        <td>${escapeHTML(item.lop)}</td>
+        <td>
+          <input type="number" class="fee-input" min="0" step="10000"
+            value="${Number(item.soTien || 0)}" data-fee-amount="${safeMa}">
+        </td>
+        <td style="text-align:center">
+          <input type="checkbox" class="paid-check"
+            ${isPaid ? "checked" : ""} data-fee-check="${safeMa}">
+        </td>
+        <td data-fee-date="${safeMa}">${escapeHTML(item.ngayDong || "—")}</td>
+      </tr>
+    `;
+  }).join("");
+}
+
+async function saveStudentFee(maHS, checkboxEl) {
+  const thang = $("feeMonth").value || getCurrentMonthISO();
+  const amountInput = document.querySelector(`input[data-fee-amount="${CSS.escape(maHS)}"]`);
+  const dateCell = document.querySelector(`td[data-fee-date="${CSS.escape(maHS)}"]`);
+  const soTien = Number(amountInput ? amountInput.value : 0);
+  const daDong = checkboxEl.checked ? "Có" : "Chưa";
+
+  if (isNaN(soTien) || soTien < 0) {
+    showNotice("Số tiền học phí không hợp lệ.", true);
+    checkboxEl.checked = !checkboxEl.checked;
+    return;
+  }
+
+  checkboxEl.disabled = true;
+  if (amountInput) amountInput.disabled = true;
+
+  try {
+    const result = await apiRequest("recordFee", {
+      data: { maHS, thang, soTien, daDong }
+    });
+    if (!result.success) {
+      throw new Error(result.message || "Không thể lưu học phí.");
+    }
+
+    const payload = result.data || {};
+    const item = feeList.find(f => f.maHS === maHS);
+    if (item) {
+      item.soTien = soTien;
+      item.daDong = payload.daDong || daDong;
+      item.ngayDong = payload.ngayDong || "";
+    }
+    if (dateCell) dateCell.textContent = (payload.ngayDong || "—");
+    updateFeeSummary();
+    showNotice(
+      daDong === "Có"
+        ? `Đã tích đóng học phí tháng ${thang} cho ${item ? item.hoTen : maHS} (${formatMoney(soTien)}).`
+        : `Đã bỏ tích đóng học phí cho ${item ? item.hoTen : maHS}.`
+    );
+  } catch (error) {
+    checkboxEl.checked = !checkboxEl.checked;
+    showNotice("Lỗi lưu học phí: " + error.message, true);
+  } finally {
+    checkboxEl.disabled = false;
+    if (amountInput) amountInput.disabled = false;
+  }
+}
+
+/* ================= BÁO CÁO THÁNG ================= */
+async function loadMonthlyReport() {
+  const thang = $("reportMonth").value || getCurrentMonthISO();
+  $("reportRows").innerHTML = '<tr><td colspan="7" class="empty">Đang tổng hợp báo cáo...</td></tr>';
+
+  try {
+    const result = await apiRequest("getMonthlyReport", { data: { thang } });
+    if (!result.success) {
+      if ((result.message || "").includes("Phiên đăng nhập")) {
+        logout("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.");
+        return;
+      }
+      throw new Error(result.message || "Không thể tải báo cáo.");
+    }
+
+    const rep = result.data || {};
+    $("repTotalSessions").textContent = rep.tongBuoiTap ?? 0;
+    $("repTotalAttendance").textContent = rep.tongLuotThamGia ?? 0;
+    $("repCollected").textContent = formatMoney(rep.daThu || 0);
+
+    reportDetailList = Array.isArray(rep.danhSach) ? rep.danhSach : [];
+    renderReportRows();
+  } catch (error) {
+    $("reportRows").innerHTML =
+      `<tr><td colspan="7" class="empty">Lỗi: ${escapeHTML(error.message)}</td></tr>`;
+    showNotice(error.message, true);
+  }
+}
+
+function renderReportRows() {
+  const keyword = $("reportSearch").value.trim().toLowerCase();
+  const filtered = keyword
+    ? reportDetailList.filter(item =>
+        [item.maHS, item.hoTen].some(v => String(v || "").toLowerCase().includes(keyword))
+      )
+    : reportDetailList;
+
+  const tbody = $("reportRows");
+  if (!filtered.length) {
+    tbody.innerHTML = '<tr><td colspan="7" class="empty">Không có dữ liệu báo cáo.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = filtered.map(item => {
+    const student = students.find(s => String(s.maHS).toUpperCase() === String(item.maHS).toUpperCase());
+    const lop = student ? student.lop : "—";
+    const isPaid = item.daDong === "Có";
+    return `
+      <tr>
+        <td><strong>${escapeHTML(item.maHS)}</strong></td>
+        <td>${escapeHTML(item.hoTen)}</td>
+        <td>${escapeHTML(lop)}</td>
+        <td><strong>${Number(item.soBuoi || 0)} buổi</strong></td>
+        <td>${Number(item.soBuoiVang || 0)} buổi</td>
+        <td>${item.hocPhi ? formatMoney(item.hocPhi) : "—"}</td>
+        <td><span class="status ${isPaid ? "" : "unpaid"}">${isPaid ? "Đã đóng" : "Chưa đóng"}</span></td>
+      </tr>
+    `;
+  }).join("");
+}
+
 /* ================= SỰ KIỆN GIAO DIỆN ================= */
 $("loginForm").addEventListener("submit", async event => {
   event.preventDefault();
@@ -1182,12 +1493,10 @@ $("accountButton").addEventListener("click", () => {
 
 $("studentSearch").addEventListener("input", event => {
   const keyword = event.target.value.trim().toLowerCase();
-
   const filtered = students.filter(student =>
     [student.maHS, student.hoTen, student.lop]
       .some(value => String(value || "").toLowerCase().includes(keyword))
   );
-
   renderStudents(filtered);
 });
 
@@ -1209,6 +1518,37 @@ $("manualCheckinForm").addEventListener("submit", event => {
   input.value = "";
 });
 
+// Sự kiện Học phí
+$("loadFeesBtn").addEventListener("click", loadFees);
+$("feeMonth").addEventListener("change", loadFees);
+$("feeSearch").addEventListener("input", renderFees);
+$("feeRows").addEventListener("change", event => {
+  const check = event.target.closest("input[data-fee-check]");
+  if (check) {
+    saveStudentFee(check.dataset.feeCheck, check);
+    return;
+  }
+  const amountInput = event.target.closest("input[data-fee-amount]");
+  if (amountInput) {
+    const maHS = amountInput.dataset.feeAmount;
+    const item = feeList.find(f => f.maHS === maHS);
+    if (item) {
+      item.soTien = Number(amountInput.value || 0);
+      updateFeeSummary();
+      // Nếu học sinh đã tích đóng rồi thì tự lưu lại số tiền mới
+      const checkEl = document.querySelector(`input[data-fee-check="${CSS.escape(maHS)}"]`);
+      if (checkEl && checkEl.checked) {
+        saveStudentFee(maHS, checkEl);
+      }
+    }
+  }
+});
+
+// Sự kiện Báo cáo
+$("loadReportBtn").addEventListener("click", loadMonthlyReport);
+$("reportMonth").addEventListener("change", loadMonthlyReport);
+$("reportSearch").addEventListener("input", renderReportRows);
+
 document.querySelectorAll(".tab").forEach(tab => {
   tab.addEventListener("click", () => {
     if (tab.dataset.page !== "attendance") {
@@ -1224,14 +1564,23 @@ document.querySelectorAll(".tab").forEach(tab => {
 
     tab.classList.add("active");
     $(tab.dataset.page).classList.remove("hidden");
-    if (tab.dataset.page === "sessions" && token) {
-      loadSessions().catch(error => showNotice(error.message, true));
+
+    if (token) {
+      if (tab.dataset.page === "sessions") {
+        loadSessions().catch(error => showNotice(error.message, true));
+      } else if (tab.dataset.page === "fees") {
+        loadFees();
+      } else if (tab.dataset.page === "reports") {
+        loadMonthlyReport();
+      }
     }
   });
 });
 
-// Mặc định ngày tập là hôm nay theo giờ trên thiết bị
+// Mặc định ngày/tháng theo thiết bị
 $("sessionDate").value = getTodayISO();
+$("feeMonth").value = getCurrentMonthISO();
+$("reportMonth").value = getCurrentMonthISO();
 
 // Khôi phục phiên đăng nhập trong tab hiện tại
 async function initialize() {
